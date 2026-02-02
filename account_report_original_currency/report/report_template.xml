@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_currency_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 class="text-center">Reporte de Cuentas en Moneda Original</h2>
+
+                    <div class="row mt-4 mb-4">
+                        <div class="col-6">
+                            <strong>Fecha Inicio:</strong> <span t-esc="date_from"/>
+                        </div>
+                        <div class="col-6">
+                            <strong>Fecha Fin:</strong> <span t-esc="date_to"/>
+                        </div>
+                    </div>
+
+                    <t t-foreach="grouped_data" t-as="partner">
+                        <div class="mt-4">
+                            <h3 class="text-primary"><span t-esc="partner.name"/></h3>
+
+                            <t t-foreach="grouped_data[partner]" t-as="currency">
+                                <h4 class="mt-2">Moneda: <span t-esc="currency.name"/></h4>
+
+                                <table class="table table-sm table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Referencia</th>
+                                            <th>Cuenta</th>
+                                            <th class="text-end">Monto Original</th>
+                                            <!-- Removed the second amount column as it was redundant/confusing in the context of "original currency report" -->
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="total_currency" t-value="0"/>
+                                        <tr t-foreach="grouped_data[partner][currency]" t-as="line">
+                                            <td><span t-field="line.date"/></td>
+                                            <td><span t-field="line.move_name"/></td>
+                                            <td><span t-field="line.account_id.display_name"/></td>
+                                            <td class="text-end">
+                                                <t t-set="amount" t-value="line.amount_currency if line.currency_id else line.balance"/>
+                                                <span t-esc="amount" t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                                <t t-set="total_currency" t-value="total_currency + amount"/>
+                                            </td>
+                                        </tr>
+                                        <tr class="fw-bold">
+                                            <td colspan="3" class="text-end">Total <span t-esc="currency.name"/>:</td>
+                                            <td class="text-end">
+                                                <span t-esc="total_currency" t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </div>
+                    </t>
+
+                    <div t-if="not grouped_data" class="alert alert-info mt-4">
+                        No se encontraron movimientos para los criterios seleccionados.
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

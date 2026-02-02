@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_original_currency" model="ir.actions.report">
+        <field name="name">Reporte CxC/CxP en Moneda Original</field>
+        <field name="model">account.report.currency.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">account_report_original_currency.report_currency_template</field>
+        <field name="report_file">account_report_original_currency.report_currency_template</field>
+        <field name="binding_model_id" ref="model_account_report_currency_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
